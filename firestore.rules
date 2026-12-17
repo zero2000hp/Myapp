@@ -1,0 +1,275 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidPatientProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.patientName is string && data.patientName.size() <= 80 &&
+             data.age is int && data.age >= 1 && data.age <= 120 &&
+             data.weightKg is number && data.weightKg >= 20 && data.weightKg <= 250 &&
+             data.urea is number && data.urea >= 0 && data.urea <= 100 &&
+             data.creatinine is number && data.creatinine >= 0 && data.creatinine <= 2500 &&
+             data.egfr is number && data.egfr >= 1 && data.egfr <= 180 &&
+             data.urineOutputMl is int && data.urineOutputMl >= 0 && data.urineOutputMl <= 5000 &&
+             data.edemaPresent is bool &&
+             data.waterTargetMl is int && data.waterTargetMl >= 300 && data.waterTargetMl <= 3500 &&
+             data.extraLargeFont is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFridgeItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.category is string && data.category in ['protein', 'vegetable', 'carb', 'fruit', 'other'] &&
+             data.quantityText is string && data.quantityText.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWeeklyMealPlan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.weekLabel is string && data.weekLabel.size() >= 1 && data.weekLabel.size() <= 100 &&
+             data.ckdStageLabel is string && data.ckdStageLabel.size() >= 1 && data.ckdStageLabel.size() <= 80 &&
+             data.fridgeSummary is string && data.fridgeSummary.size() <= 500 &&
+             data.nutritionNote is string && data.nutritionNote.size() <= 1000 &&
+             data.days is list && data.days.size() >= 1 && data.days.size() <= 7 &&
+             data.days[0] is map &&
+             data.completedStepKeys is list && data.completedStepKeys.size() <= 300 &&
+             (data.completedStepKeys.size() == 0 || data.completedStepKeys[0] is string) &&
+             data.completedMealKeys is list && data.completedMealKeys.size() <= 40 &&
+             (data.completedMealKeys.size() == 0 || data.completedMealKeys[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWaterDayLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+             data.targetMl is int && data.targetMl >= 300 && data.targetMl <= 3500 &&
+             data.consumedMl is int && data.consumedMl >= 0 && data.consumedMl <= 6000 &&
+             data.completedSlotIds is list && data.completedSlotIds.size() <= 30 &&
+             (data.completedSlotIds.size() == 0 || data.completedSlotIds[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReminderSchedule(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.reminderType is string && data.reminderType in ['meal', 'water'] &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.amountMl is int && data.amountMl >= 0 && data.amountMl <= 1000 &&
+             data.enabled is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      // 1. Patient Health Profile
+      match /profile/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'patientName', 'age', 'weightKg', 'urea', 'creatinine',
+                           'egfr', 'urineOutputMl', 'edemaPresent', 'waterTargetMl',
+                           'extraLargeFont', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'patientName', 'age', 'weightKg', 'urea', 'creatinine',
+                           'egfr', 'urineOutputMl', 'edemaPresent', 'waterTargetMl',
+                           'extraLargeFont', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPatientProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         isValidPatientProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'patientName', 'age', 'weightKg', 'urea', 'creatinine',
+                             'egfr', 'urineOutputMl', 'edemaPresent', 'waterTargetMl',
+                             'extraLargeFont', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'extraLargeFont', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      // 2. Fridge Ingredients
+      match /fridge_items/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'category', 'quantityText', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'category', 'quantityText', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFridgeItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFridgeItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'category', 'quantityText', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      // 3. Weekly Meal Plans
+      match /weekly_plans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'weekLabel', 'ckdStageLabel', 'fridgeSummary',
+                           'nutritionNote', 'days', 'completedStepKeys', 'completedMealKeys',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'weekLabel', 'ckdStageLabel', 'fridgeSummary',
+                           'nutritionNote', 'days', 'completedStepKeys', 'completedMealKeys',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWeeklyMealPlan(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidWeeklyMealPlan(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Tick cooking steps / meal completion
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'completedStepKeys', 'completedMealKeys', 'updatedAt'
+                           ]) ||
+                           // Action: Replace entire weekly plan with newly generated AI plan
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'weekLabel', 'ckdStageLabel', 'fridgeSummary', 'nutritionNote',
+                             'days', 'completedStepKeys', 'completedMealKeys', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+
+      // 4. Daily Water Intake Logs
+      match /water_logs/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'targetMl', 'consumedMl',
+                           'completedSlotIds', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'targetMl', 'consumedMl',
+                           'completedSlotIds', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWaterDayLog(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         isValidWaterDayLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'targetMl', 'consumedMl', 'completedSlotIds', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      // 5. Meal & Water Reminders
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'reminderType', 'hour', 'minute',
+                           'amountMl', 'enabled', 'sortOrder', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'reminderType', 'hour', 'minute',
+                           'amountMl', 'enabled', 'sortOrder', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidReminderSchedule(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidReminderSchedule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'enabled', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'reminderType', 'hour', 'minute',
+                             'amountMl', 'enabled', 'sortOrder', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}

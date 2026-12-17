@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Thực Đơn Thận</string>
+    <string name="tab_weekly_plan">Thực đơn</string>
+    <string name="tab_fridge">Tủ lạnh</string>
+    <string name="tab_water_reminders">Nước &amp; Nhắc</string>
+    <string name="tab_health_profile">Sức khỏe</string>
+    <string name="action_sign_in_google">Đăng nhập bằng Google</string>
+    <string name="action_generate_weekly_plan">Tạo Thực Đơn 7 Ngày Từ Tủ Lạnh</string>
+    <string name="action_save_health_profile">Lưu Chỉ Số Sức Khỏe</string>
+</resources>

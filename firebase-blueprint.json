@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Patient kidney lab metrics (Urea, Creatinine, eGFR), physical vitals (age, weight), water target, and accessibility settings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this health profile."
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Optional patient display name."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Patient age in years (1-120)."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Patient body weight in kilograms (20-250)."
+        },
+        "urea": {
+          "type": "number",
+          "description": "Blood urea level in mmol/L (0-100)."
+        },
+        "creatinine": {
+          "type": "number",
+          "description": "Serum creatinine level in umol/L (0-2500)."
+        },
+        "egfr": {
+          "type": "number",
+          "description": "Estimated glomerular filtration rate in mL/min/1.73m2 (1-180)."
+        },
+        "urineOutputMl": {
+          "type": "integer",
+          "description": "Estimated 24h urine output in ml (0-5000)."
+        },
+        "edemaPresent": {
+          "type": "boolean",
+          "description": "Whether the patient currently has swelling/edema or reduced urine output."
+        },
+        "waterTargetMl": {
+          "type": "integer",
+          "description": "Daily safe water target in ml (300-3500)."
+        },
+        "extraLargeFont": {
+          "type": "boolean",
+          "description": "Whether extra-large typography mode is enabled for low-vision readability."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "patientName",
+        "age",
+        "weightKg",
+        "urea",
+        "creatinine",
+        "egfr",
+        "urineOutputMl",
+        "edemaPresent",
+        "waterTargetMl",
+        "extraLargeFont",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FridgeItem": {
+      "title": "FridgeItem",
+      "description": "Food ingredient currently available in the user's refrigerator.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this ingredient."
+        },
+        "name": {
+          "type": "string",
+          "description": "Vietnamese food ingredient name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["protein", "vegetable", "carb", "fruit", "other"],
+          "description": "Food group category."
+        },
+        "quantityText": {
+          "type": "string",
+          "description": "Optional quantity note such as 300g or 1 quả."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "quantityText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeeklyMealPlan": {
+      "title": "WeeklyMealPlan",
+      "description": "7-day quick-cook renal meal plan built from the user's fridge ingredients, including step completion state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this meal plan."
+        },
+        "weekLabel": {
+          "type": "string",
+          "description": "Display label for the generated week."
+        },
+        "ckdStageLabel": {
+          "type": "string",
+          "description": "CKD stage summary used when generating the plan."
+        },
+        "fridgeSummary": {
+          "type": "string",
+          "description": "Summary of fridge ingredients used."
+        },
+        "nutritionNote": {
+          "type": "string",
+          "description": "Key weekly renal nutrition advice."
+        },
+        "days": {
+          "type": "array",
+          "description": "7 daily meal plan entries (native Firestore list of day maps)."
+        },
+        "completedStepKeys": {
+          "type": "array",
+          "description": "List of ticked cooking step keys."
+        },
+        "completedMealKeys": {
+          "type": "array",
+          "description": "List of ticked completed meal keys."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "weekLabel",
+        "ckdStageLabel",
+        "fridgeSummary",
+        "nutritionNote",
+        "days",
+        "completedStepKeys",
+        "completedMealKeys",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WaterDayLog": {
+      "title": "WaterDayLog",
+      "description": "Daily hydration progress and ticked water intake slots.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this log."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local date string YYYY-MM-DD."
+        },
+        "targetMl": {
+          "type": "integer",
+          "description": "Target fluid intake in ml for the day."
+        },
+        "consumedMl": {
+          "type": "integer",
+          "description": "Total water consumed in ml for the day."
+        },
+        "completedSlotIds": {
+          "type": "array",
+          "description": "IDs of ticked water schedule slots."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "targetMl",
+        "consumedMl",
+        "completedSlotIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReminderSchedule": {
+      "title": "ReminderSchedule",
+      "description": "Scheduled notification for a daily meal or water drinking slot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this reminder."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reminder title shown to the user."
+        },
+        "reminderType": {
+          "type": "string",
+          "enum": ["meal", "water"],
+          "description": "Whether this reminder is for a meal or drinking water."
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Hour of day (0-23)."
+        },
+        "minute": {
+          "type": "integer",
+          "description": "Minute of hour (0-59)."
+        },
+        "amountMl": {
+          "type": "integer",
+          "description": "Water volume in ml for water reminders (0 for meal reminders)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether notifications are active for this reminder."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display sort order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "reminderType",
+        "hour",
+        "minute",
+        "amountMl",
+        "enabled",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Patient kidney metrics and accessibility settings (document ID: current)."
+    },
+    "/users/{userId}/fridge_items/{itemId}": {
+      "schema": { "$ref": "#/entities/FridgeItem" },
+      "description": "Ingredients currently stored in the user's refrigerator."
+    },
+    "/users/{userId}/weekly_plans/{planId}": {
+      "schema": { "$ref": "#/entities/WeeklyMealPlan" },
+      "description": "Active 7-day renal meal plan with cooking step checklist state (document ID: active)."
+    },
+    "/users/{userId}/water_logs/{dateKey}": {
+      "schema": { "$ref": "#/entities/WaterDayLog" },
+      "description": "Daily water consumption logs keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderSchedule" },
+      "description": "Meal and water notification schedules."
+    }
+  }
+}

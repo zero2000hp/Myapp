@@ -1,0 +1,6 @@
+{
+  "name": "Thực Đơn Thận",
+  "description": "Quản lý chế độ ăn uống, thực đơn 7 ngày từ tủ lạnh, hướng dẫn nấu nhanh từng bước và nhắc giờ ăn uống cho người suy thận.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
