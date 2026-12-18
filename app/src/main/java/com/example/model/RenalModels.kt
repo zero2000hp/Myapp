@@ -48,12 +48,14 @@ data class FridgeItem(
 data class CookingStep(
     val stepIndex: Int = 1,
     val instruction: String = "",
-    val durationMinutes: Int = 3
+    val durationMinutes: Int = 3,
+    val actionType: String = ""
 ) {
     fun toMap(): Map<String, Any> = mapOf(
         "stepIndex" to stepIndex,
         "instruction" to instruction,
-        "durationMinutes" to durationMinutes
+        "durationMinutes" to durationMinutes,
+        "actionType" to actionType
     )
 }
 

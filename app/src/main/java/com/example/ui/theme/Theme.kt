@@ -78,12 +78,15 @@ val AppShapes = Shapes(
 fun RenalDietTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     extraLargeFont: Boolean = false,
+    compactScreen: Boolean = false,
     content: @Composable () -> Unit
 ) {
     // Keep our intentional high-contrast healthcare palette instead of dynamic wallpaper colors
     // so elderly users with poor vision always get guaranteed >= 7:1 text legibility.
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val typography = remember(extraLargeFont) { createSeniorTypography(extraLargeFont) }
+    val typography = remember(extraLargeFont, compactScreen) {
+        createSeniorTypography(extraLarge = extraLargeFont, compactScreen = compactScreen)
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

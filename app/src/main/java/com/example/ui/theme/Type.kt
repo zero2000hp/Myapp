@@ -17,11 +17,20 @@ val BodyFontFamily = FontFamily(
 )
 
 /**
- * Senior-accessible typography with large default sizes (18sp body, 22sp-30sp titles)
- * and an optional extra-large mode (scale = 1.2f) for users with reduced eyesight.
+ * Senior-accessible typography with large default sizes and an optional extra-large mode.
+ * Automatically adapts scale on compact phones (e.g. 5.5" / 360dp screens like Samsung J7)
+ * so text stays clearly readable without overflowing or clipping buttons and cards.
  */
-fun createSeniorTypography(extraLarge: Boolean = false): Typography {
-    val scale = if (extraLarge) 1.2f else 1.0f
+fun createSeniorTypography(
+    extraLarge: Boolean = false,
+    compactScreen: Boolean = false
+): Typography {
+    val scale = when {
+        compactScreen && extraLarge -> 1.0f
+        compactScreen -> 0.86f
+        extraLarge -> 1.18f
+        else -> 1.0f
+    }
     return Typography(
         displayLarge = TextStyle(
             fontFamily = DisplayFontFamily,

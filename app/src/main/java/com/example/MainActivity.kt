@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -111,7 +112,7 @@ private val TopLevelDestinations = listOf(
     ),
     NavDestinationItem(
         route = ROUTE_WATER_REMINDERS,
-        label = "Nước & Nhắc",
+        label = "Nhắc nước",
         selectedIcon = Icons.Filled.WaterDrop,
         unselectedIcon = Icons.Outlined.WaterDrop,
         testTag = "nav_water_reminders"
@@ -146,16 +147,23 @@ private fun RenalDietRoot() {
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val user = currentUser
 
-    if (user == null) {
-        RenalDietTheme(extraLargeFont = false) {
-            AuthScreen(onAuthSuccess = { })
-        }
-    } else {
-        key(user.uid) {
-            AuthenticatedAppShell(
-                currentUserId = user.uid,
-                userEmail = user.email
-            )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val compactScreen = maxWidth < 380.dp
+        val useNavRail = maxWidth >= 700.dp
+
+        if (user == null) {
+            RenalDietTheme(extraLargeFont = false, compactScreen = compactScreen) {
+                AuthScreen(onAuthSuccess = { })
+            }
+        } else {
+            key(user.uid) {
+                AuthenticatedAppShell(
+                    currentUserId = user.uid,
+                    userEmail = user.email,
+                    compactScreen = compactScreen,
+                    useNavRail = useNavRail
+                )
+            }
         }
     }
 }
@@ -163,7 +171,9 @@ private fun RenalDietRoot() {
 @Composable
 private fun AuthenticatedAppShell(
     currentUserId: String,
-    userEmail: String?
+    userEmail: String?,
+    compactScreen: Boolean,
+    useNavRail: Boolean
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -216,60 +226,64 @@ private fun AuthenticatedAppShell(
         }
     }
 
-    RenalDietTheme(extraLargeFont = activeProfile.extraLargeFont) {
+    RenalDietTheme(
+        extraLargeFont = activeProfile.extraLargeFont,
+        compactScreen = compactScreen
+    ) {
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
         val isTopLevel = TopLevelDestinations.any { it.route == currentRoute }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val useNavRail = maxWidth >= 700.dp
-
-            val navigateToTab: (String) -> Unit = { route ->
-                navController.navigate(route) {
-                    popUpTo(navController.graph.findStartDestination().id) {
-                        saveState = true
-                    }
-                    launchSingleTop = true
-                    restoreState = true
+        val navigateToTab: (String) -> Unit = { route ->
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
                 }
+                launchSingleTop = true
+                restoreState = true
             }
+        }
 
-            Scaffold(
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                bottomBar = {
-                    if (isTopLevel && !useNavRail) {
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            windowInsets = WindowInsets.navigationBars
-                        ) {
-                            TopLevelDestinations.forEach { dest ->
-                                val selected = currentRoute == dest.route
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateToTab(dest.route) },
-                                    modifier = Modifier.testTag(dest.testTag),
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = dest.label,
-                                            modifier = Modifier.size(28.dp)
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = dest.label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                )
-                            }
+        Scaffold(
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            bottomBar = {
+                if (isTopLevel && !useNavRail) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        windowInsets = WindowInsets.navigationBars
+                    ) {
+                        TopLevelDestinations.forEach { dest ->
+                            val selected = currentRoute == dest.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(dest.route) },
+                                modifier = Modifier.testTag(dest.testTag),
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                        contentDescription = dest.label,
+                                        modifier = Modifier.size(if (compactScreen) 24.dp else 26.dp)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = dest.label,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = if (compactScreen) 11.5.sp else 13.sp,
+                                            lineHeight = if (compactScreen) 14.sp else 16.sp
+                                        ),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            )
                         }
                     }
                 }
-            ) { innerPadding ->
+            }
+        ) { innerPadding ->
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -431,4 +445,4 @@ private fun AuthenticatedAppShell(
             }
         }
     }
-}
+

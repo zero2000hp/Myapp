@@ -53,7 +53,8 @@ class RenalMealPlanGenerator {
         properties = mapOf(
             "stepIndex" to Schema.integer(description = "Số thứ tự bước bắt đầu từ 1"),
             "instruction" to Schema.string(description = "Hướng dẫn ngắn gọn, rõ ràng, dễ hiểu cho người bận rộn và lớn tuổi"),
-            "durationMinutes" to Schema.integer(description = "Thời gian thực hiện bước này tính bằng phút (1-20)")
+            "durationMinutes" to Schema.integer(description = "Thời gian thực hiện bước này tính bằng phút (1-20)"),
+            "actionType" to Schema.string(description = "Loại thao tác chính của bước này, CHỈ chọn 1 trong 5 giá trị: wash (rửa/ngâm rau củ), chop (thái/cắt/sơ chế/ướp), steam (hấp/chưng cách thủy), boil (luộc/chần/nấu canh/nấu cháo), stirfry (xào nhanh/áp chảo/trộn/bày món)")
         )
     )
 
@@ -246,7 +247,8 @@ class RenalMealPlanGenerator {
                                 CookingStep(
                                     stepIndex = sObj.optInt("stepIndex", s + 1),
                                     instruction = sObj.optString("instruction", "").trim(),
-                                    durationMinutes = sObj.optInt("durationMinutes", 3).coerceIn(1, 30)
+                                    durationMinutes = sObj.optInt("durationMinutes", 3).coerceIn(1, 30),
+                                    actionType = sObj.optString("actionType", "").trim().lowercase(Locale.US)
                                 )
                             )
                         }

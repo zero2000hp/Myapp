@@ -116,6 +116,7 @@ fun onGoogleSignInClicked(
         .addCredentialOption(signInOption)
         .build()
 
+    val startTimeMs = System.currentTimeMillis()
     scope.launch {
         try {
             val cred = credentialManager.getCredential(activity, request).credential
@@ -129,8 +130,16 @@ fun onGoogleSignInClicked(
                 onAuthError("Loại thông tin đăng nhập không hợp lệ.")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val elapsedMs = System.currentTimeMillis() - startTimeMs
+            Log.w("Auth", "Google Sign-In flow cancelled or dismissed after ${elapsedMs}ms: ${e.message}", e)
+            if (elapsedMs < 1000L) {
+                onAuthError(
+                    "Đăng nhập Google bị từ chối ngay lập tức (thường do chữ ký SHA-1 của bản APK chưa khớp với Firebase). " +
+                        "Chi tiết: ${e.localizedMessage ?: "Cancelled"}"
+                )
+            } else {
+                onAuthCancelled()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

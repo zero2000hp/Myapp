@@ -17,13 +17,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckBox
@@ -63,6 +66,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.domain.RenalClinicalEngine
@@ -125,8 +129,8 @@ fun WaterAndRemindersScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // 1. Daily Hydration Progress Card (in Liters & ml)
         item {
@@ -261,13 +265,18 @@ fun WaterAndRemindersScreen(
                                 onClick = {
                                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(54.dp)
+                                    .heightIn(min = 52.dp)
                                     .testTag("request_notification_permission_button"),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Text("Bật thông báo", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    "Bật thông báo",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    textAlign = TextAlign.Center
+                                )
                             }
                         } else {
                             FilledTonalButton(
@@ -280,13 +289,18 @@ fun WaterAndRemindersScreen(
                                         onShowToast("Chưa có quyền gửi thông báo.")
                                     }
                                 },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(54.dp)
+                                    .heightIn(min = 52.dp)
                                     .testTag("test_notification_button"),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Text("Thử gửi thông báo ngay", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    "Thử gửi thông báo ngay",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    textAlign = TextAlign.Center
+                                )
                             }
                         }
                     }
@@ -298,13 +312,14 @@ fun WaterAndRemindersScreen(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Các lần uống nước",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
                 )
                 FilledTonalButton(
                     onClick = {
@@ -319,13 +334,14 @@ fun WaterAndRemindersScreen(
                             sortOrder = 20 + waterReminders.size
                         )
                     },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("add_water_slot_button")
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Thêm lần", style = MaterialTheme.typography.labelLarge)
+                    Text("Thêm", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
         }
@@ -346,13 +362,14 @@ fun WaterAndRemindersScreen(
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Nhắc giờ bữa ăn",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
                 )
                 FilledTonalButton(
                     onClick = {
@@ -367,13 +384,14 @@ fun WaterAndRemindersScreen(
                             sortOrder = 5 + mealReminders.size
                         )
                     },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("add_meal_reminder_button")
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Thêm giờ", style = MaterialTheme.typography.labelLarge)
+                    Text("Thêm", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
         }
@@ -489,9 +507,10 @@ private fun WaterSlotCard(
             ) {
                 Button(
                     onClick = onToggleTick,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(54.dp)
+                        .heightIn(min = 52.dp)
                         .testTag("water_tick_${slot.id}"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -505,12 +524,14 @@ private fun WaterSlotCard(
                     Icon(
                         imageVector = if (drank) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (drank) "ĐÃ UỐNG ✓" else "Đánh dấu đã uống",
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
 
@@ -616,7 +637,10 @@ private fun ReminderEditDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -630,24 +654,24 @@ private fun ReminderEditDialog(
                     text = "Chọn giờ nhắc (${RenalClinicalEngine.formatTime(hour, minute)})",
                     style = MaterialTheme.typography.titleSmall
                 )
-                Row(
+                // Stack hour & minute steppers vertically so they never overflow on narrow 360dp dialogs
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TimeStepperBox(
                         label = "Giờ",
                         value = hour,
                         onDecrement = { hour = if (hour <= 0) 23 else hour - 1 },
                         onIncrement = { hour = if (hour >= 23) 0 else hour + 1 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                     TimeStepperBox(
                         label = "Phút",
                         value = minute,
                         onDecrement = { minute = (minute + 45) % 60 },
                         onIncrement = { minute = (minute + 15) % 60 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -674,9 +698,10 @@ private fun ReminderEditDialog(
                 if (onDelete != null) {
                     OutlinedButton(
                         onClick = onDelete,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
+                            .heightIn(min = 48.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
                         )
@@ -705,7 +730,7 @@ private fun ReminderEditDialog(
                         )
                     )
                 },
-                modifier = Modifier.height(50.dp)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text("Lưu lại", style = MaterialTheme.typography.labelLarge)
             }
@@ -713,7 +738,7 @@ private fun ReminderEditDialog(
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.height(50.dp)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text("Hủy", style = MaterialTheme.typography.labelLarge)
             }
@@ -734,15 +759,17 @@ private fun TimeStepperBox(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
+            Text(text = label, style = MaterialTheme.typography.titleSmall)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
                     onClick = onDecrement,

@@ -7,12 +7,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +55,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.CkdEvaluation
@@ -63,6 +68,7 @@ import com.example.model.UiState
 import com.example.model.WeeklyMealPlan
 import com.example.model.stepCompletionKey
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WeeklyPlanScreen(
     profile: PatientProfile,
@@ -79,8 +85,8 @@ fun WeeklyPlanScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // 1. Hero Header Card with CKD Status & 1-Tap Font Toggle
         item {
@@ -155,7 +161,7 @@ fun WeeklyPlanScreen(
                         )
                     }
 
-                    // Selected day summary strip
+                    // Selected day summary strip (wraps cleanly on narrow 360dp screens)
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -163,12 +169,12 @@ fun WeeklyPlanScreen(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Row(
+                            FlowRow(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
                                     text = currentDay.dayName,
@@ -228,105 +234,105 @@ private fun HeroHealthSummaryCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(165.dp)
+                    .heightIn(min = 160.dp)
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_hero_meal_1797476408429),
                     contentDescription = "Bữa ăn lành mạnh cho người suy thận",
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Crop
                 )
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .matchParentSize()
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.25f),
-                                    Color.Black.copy(alpha = 0.78f)
+                                    Color.Black.copy(alpha = 0.28f),
+                                    Color.Black.copy(alpha = 0.80f)
                                 )
                             )
                         )
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                        .align(Alignment.TopEnd),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                        modifier = Modifier
-                            .clickable(onClick = onToggleFontSize)
-                            .testTag("toggle_font_size_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.FormatSize,
-                                contentDescription = "Đổi cỡ chữ",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Text(
-                                text = if (extraLargeFont) "Chữ: Rất lớn" else "Chữ: Lớn",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-
                 Column(
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val greeting = if (profile.patientName.isNotBlank()) {
-                        "Chào ${profile.patientName}"
-                    } else {
-                        "Thực Đơn Chăm Sóc Thận"
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clickable(onClick = onToggleFontSize)
+                                .testTag("toggle_font_size_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.FormatSize,
+                                    contentDescription = "Đổi cỡ chữ",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = if (extraLargeFont) "Chữ: Rất lớn" else "Chữ: Lớn",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
-                    Text(
-                        text = greeting,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White
-                    )
-                    Text(
-                        text = evaluation.stageTitle,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color(0xFFD9F7E8)
-                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val greeting = if (profile.patientName.isNotBlank()) {
+                            "Chào ${profile.patientName}"
+                        } else {
+                            "Thực Đơn Chăm Sóc Thận"
+                        }
+                        Text(
+                            text = greeting,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color.White
+                        )
+                        Text(
+                            text = evaluation.stageTitle,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color(0xFFD9F7E8)
+                        )
+                    }
                 }
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MetricPill(
                     label = "Đạm/ngày",
                     value = "${evaluation.proteinGramsPerDay}g",
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
                 MetricPill(
-                    label = "Nước an toàn",
+                    label = "Nước/ngày",
                     value = RenalClinicalEngine.formatLiters(profile.waterTargetMl),
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
                 MetricPill(
                     label = "eGFR",
                     value = "${profile.egfr.toInt()}",
-                    modifier = Modifier.weight(0.8f)
+                    modifier = Modifier.weight(0.85f)
                 )
             }
         }
@@ -341,19 +347,28 @@ private fun MetricPill(label: String, value: String, modifier: Modifier = Modifi
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -390,21 +405,23 @@ private fun EmptyWeeklyPlanCard(onGoToFridge: () -> Unit) {
             )
             Button(
                 onClick = onGoToFridge,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
+                    .heightIn(min = 56.dp)
                     .testTag("empty_go_to_fridge_button"),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Kitchen,
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(24.dp)
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Nhập tủ lạnh & Tạo thực đơn",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -425,7 +442,7 @@ private fun WeeklyNoteBanner(plan: WeeklyMealPlan, onUpdateFridge: () -> Unit) {
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -436,11 +453,13 @@ private fun WeeklyNoteBanner(plan: WeeklyMealPlan, onUpdateFridge: () -> Unit) {
                 )
                 FilledTonalButton(
                     onClick = onUpdateFridge,
-                    modifier = Modifier.height(48.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = "Tạo mới",
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
                     )
                 }
             }
@@ -492,17 +511,18 @@ private fun DaySelectorRow(
                     color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                 ),
                 modifier = Modifier
-                    .height(54.dp)
+                    .heightIn(min = 48.dp)
                     .clickable { onSelectDay(index) }
                     .testTag("day_tab_$index")
             ) {
                 Box(
-                    modifier = Modifier.padding(horizontal = 18.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = day.dayName,
                         style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
                         color = if (selected) {
                             MaterialTheme.colorScheme.onPrimary
                         } else {
@@ -548,10 +568,11 @@ private fun MealPlanCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -559,7 +580,7 @@ private fun MealPlanCard(
                         imageVector = if (allDone) Icons.Filled.CheckCircle else Icons.Filled.Restaurant,
                         contentDescription = null,
                         tint = if (allDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Text(
                         text = buildString {
@@ -584,12 +605,13 @@ private fun MealPlanCard(
                             imageVector = Icons.Filled.AccessTime,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "${meal.cookMinutes} phút",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1
                         )
                     }
                 }
@@ -626,9 +648,10 @@ private fun MealPlanCard(
 
             Button(
                 onClick = onOpenRecipe,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
+                    .heightIn(min = 52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (allDone) {
@@ -640,18 +663,20 @@ private fun MealPlanCard(
             ) {
                 Text(
                     text = if (totalSteps > 0) {
-                        if (allDone) "Đã nấu xong ($doneSteps/$totalSteps bước) • Xem lại"
-                        else "Cách nấu từng bước ($doneSteps/$totalSteps bước)"
+                        if (allDone) "Đã nấu xong ($doneSteps/$totalSteps) • Xem lại"
+                        else "Cách nấu từng bước ($doneSteps/$totalSteps)"
                     } else {
                         "Xem hướng dẫn chế biến"
                     },
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,10 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.domain.RenalClinicalEngine
 import com.example.model.PatientProfile
@@ -95,13 +98,16 @@ fun HealthProfileScreen(
 
     val liveEvaluation = RenalClinicalEngine.evaluate(draftProfile)
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val compactForm = maxWidth < 380.dp
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         // 1. Live CKD Clinical Evaluation Card
         item {
             Card(
@@ -152,7 +158,7 @@ fun HealthProfileScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         TargetBox(
                             label = "Đạm / ngày",
@@ -170,7 +176,7 @@ fun HealthProfileScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         TargetBox(
                             label = "Muối (Natri)",
@@ -265,10 +271,7 @@ fun HealthProfileScreen(
                         shape = RoundedCornerShape(14.dp)
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    if (compactForm) {
                         OutlinedTextField(
                             value = ageText,
                             onValueChange = { ageText = it.filter { ch -> ch.isDigit() } },
@@ -277,7 +280,7 @@ fun HealthProfileScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("age_input"),
                             shape = RoundedCornerShape(14.dp)
                         )
@@ -289,10 +292,40 @@ fun HealthProfileScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("weight_input"),
                             shape = RoundedCornerShape(14.dp)
                         )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = ageText,
+                                onValueChange = { ageText = it.filter { ch -> ch.isDigit() } },
+                                label = { Text("Độ tuổi (năm)") },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("age_input"),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            OutlinedTextField(
+                                value = weightText,
+                                onValueChange = { weightText = it },
+                                label = { Text("Cân nặng (kg)") },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("weight_input"),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                        }
                     }
 
                     OutlinedTextField(
@@ -314,10 +347,7 @@ fun HealthProfileScreen(
                         shape = RoundedCornerShape(14.dp)
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    if (compactForm) {
                         OutlinedTextField(
                             value = ureaText,
                             onValueChange = { ureaText = it },
@@ -327,7 +357,7 @@ fun HealthProfileScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("urea_input"),
                             shape = RoundedCornerShape(14.dp)
                         )
@@ -340,10 +370,42 @@ fun HealthProfileScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("creatinine_input"),
                             shape = RoundedCornerShape(14.dp)
                         )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = ureaText,
+                                onValueChange = { ureaText = it },
+                                label = { Text("Ure (mmol/L)") },
+                                supportingText = { Text("Bình thường: 2.5–7.5") },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("urea_input"),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            OutlinedTextField(
+                                value = creatinineText,
+                                onValueChange = { creatinineText = it },
+                                label = { Text("Creatinin (µmol/L)") },
+                                supportingText = { Text("Bình thường: 53–106") },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("creatinine_input"),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                        }
                     }
 
                     OutlinedTextField(
@@ -361,7 +423,7 @@ fun HealthProfileScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = "Hiện có bị phù chân/mặt hoặc tiểu ít?",
@@ -375,11 +437,7 @@ fun HealthProfileScreen(
                         )
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    if (compactForm) {
                         OutlinedTextField(
                             value = waterTargetText,
                             onValueChange = { waterTargetText = it.filter { ch -> ch.isDigit() } },
@@ -387,28 +445,64 @@ fun HealthProfileScreen(
                             textStyle = MaterialTheme.typography.bodyLarge,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp)
                         )
                         FilledTonalButton(
                             onClick = { waterTargetText = liveEvaluation.recommendedWaterMl.toString() },
-                            modifier = Modifier.height(54.dp)
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                         ) {
-                            Text("Gợi ý", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "Dùng mức nước gợi ý (${liveEvaluation.recommendedWaterMl} ml)",
+                                style = MaterialTheme.typography.labelLarge,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = waterTargetText,
+                                onValueChange = { waterTargetText = it.filter { ch -> ch.isDigit() } },
+                                label = { Text("Mục tiêu nước/ngày (ml)") },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            FilledTonalButton(
+                                onClick = { waterTargetText = liveEvaluation.recommendedWaterMl.toString() },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                                modifier = Modifier.heightIn(min = 52.dp)
+                            ) {
+                                Text("Gợi ý", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            }
                         }
                     }
 
                     Button(
                         onClick = { onSaveProfile(draftProfile) },
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(60.dp)
+                            .heightIn(min = 56.dp)
                             .testTag("save_profile_button"),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(26.dp))
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text("Lưu Chỉ Số Sức Khỏe", style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Lưu Chỉ Số Sức Khỏe",
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }
@@ -472,10 +566,10 @@ fun HealthProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.MenuBook,
+                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                         Text(
                             text = "Nguồn thông tin y khoa tham khảo",
@@ -544,9 +638,10 @@ fun HealthProfileScreen(
                     }
                     OutlinedButton(
                         onClick = onSignOut,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(54.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("sign_out_button"),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -556,16 +651,21 @@ fun HealthProfileScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Logout,
                             contentDescription = null,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Đăng xuất tài khoản", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Đăng xuất tài khoản",
+                            style = MaterialTheme.typography.titleSmall,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }
         }
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
+        }
     }
 }
 
@@ -582,7 +682,7 @@ private fun TargetBox(
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
@@ -592,7 +692,7 @@ private fun TargetBox(
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
